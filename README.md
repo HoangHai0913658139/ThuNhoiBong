@@ -15,6 +15,13 @@ Mở `https://hoanghai0913658139.github.io/ThuNhoiBong/quan-ly.html` trên đi�
 
 Khoá nằm trong trình duyệt của máy đã dán, không nằm trong repo. Mất máy thì xoá khoá tại GitHub > Settings > Developer settings > Fine-grained tokens.
 
+## Khi gặp trục trặc
+
+- Báo mất mạng khi lưu: bấm Lưu lại, không bị nhân đôi hàng.
+- Đã lên web mà chưa thấy đổi: trình duyệt có thể giữ bản cũ khoảng 10 phút, tải lại trang.
+- Lỡ xoá hoặc sửa nhầm: mỗi lần lưu là một bản trong mục **Commits** của repo, khôi phục lại được.
+- Một món nhiều màu: nhập mỗi màu thành một món riêng.
+
 ## Bán thật
 
 Xoá hàng mẫu, nhập hàng thật có đủ xuất xứ và số hợp quy CR, điền Cài đặt shop, duyệt lại trang chính sách, rồi tick **Bán thật**. Thiếu mục nào trang sẽ báo và không cho lưu.

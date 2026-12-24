@@ -16,7 +16,7 @@
     for (const [k, n] of [['gio', t.soMon], ['luu', luu.length]]) $$(`[data-dem=${k}]`).forEach(b => { b.textContent = n; b.hidden = !n; });
     $$('[data-tim]').forEach(b => b.setAttribute('aria-pressed', luu.includes(b.dataset.tim)));
     $('#gio-than').innerHTML = !t.dong.length ? '<div class="trong"><p>Giỏ đang trống.</p><a class="nut" href="cua-hang.html">Chọn một bé</a></div>' :
-      `<div class="ship"><p>${t.conThieu ? `Mua thêm <b>${tien(t.conThieu)}</b> để được miễn phí giao hàng` : 'Đơn này được miễn phí giao hàng'}</p><progress max="${shop.vanChuyen.mienPhiTu}" value="${Math.min(t.hang, shop.vanChuyen.mienPhiTu)}" aria-label="Tiến độ miễn phí giao hàng"></progress></div>
+      `${shop.vanChuyen.mienPhiTu > 0 && shop.vanChuyen.phi > 0 ? `<div class="ship"><p>${t.conThieu ? `Mua thêm <b>${tien(t.conThieu)}</b> để được miễn phí giao hàng` : 'Đơn này được miễn phí giao hàng'}</p><progress max="${shop.vanChuyen.mienPhiTu}" value="${Math.min(t.hang, shop.vanChuyen.mienPhiTu)}" aria-label="Tiến độ miễn phí giao hàng"></progress></div>` : ''}
       <ul class="dong">${t.dong.map((d, i) => `<li><img class="nen-${d.p.nen}" src="anh/${e(d.p.anh)}" alt=""><div><a href="sp-${d.p.slug}.html">${e(d.p.ten)}</a><small>${e(moTaDong(d))}</small><div class="so-luong"><button data-doi="${i}" data-n="-1" aria-label="Bớt ${e(d.p.ten)}">−</button><output>${d.sl}</output><button data-doi="${i}" data-n="1" aria-label="Thêm ${e(d.p.ten)}">+</button><button class="bo-mon" data-xoa="${i}">Bỏ</button></div></div><b>${tien(d.tien)}</b></li>`).join('')}</ul>${bangTien(t)}<a class="nut day" href="dat-hang.html">Đặt hàng</a>`;
     if ($('#tom-tat')) veTomTat(t);
     return t;

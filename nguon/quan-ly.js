@@ -10,9 +10,9 @@
 
   // ---- GitHub ----
   async function gh(duong, o = {}) {
-    let r; try { r = await fetch(API + duong, { method: o.method || 'GET', cache: 'no-store', headers: { Authorization: 'Bearer ' + khoa.doc(), Accept: o.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }, body: o.body && JSON.stringify(o.body) }); } catch { throw Error('Không có mạng hoặc GitHub không trả lời. Thử lại sau ít phút.'); }
+    let r; try { r = await fetch(API + duong, { method: o.method || 'GET', cache: 'no-store', signal: AbortSignal.timeout(90000), headers: { Authorization: 'Bearer ' + khoa.doc(), Accept: o.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }, body: o.body && JSON.stringify(o.body) }); } catch { throw Error('Không có mạng hoặc GitHub không trả lời. Những gì đã nhập vẫn còn, bấm Lưu lại.'); }
     if (r.ok) return o.raw ? r.text() : r.json();
-    const loi = Error({ 401: 'Khoá sai hoặc đã hết hạn. Tải lại trang rồi dán khoá mới.', 403: 'Khoá chưa có quyền ghi. Tạo lại khoá với quyền Contents: Read and write.', 404: 'Khoá không mở được kho của shop. Khi tạo khoá, chọn đúng kho ' + REPO.split('/')[1] + '.' }[r.status] || `GitHub báo lỗi ${r.status}. Thử lại sau ít phút.`); loi.ma = r.status; throw loi;
+    const loi = Error({ 401: 'Khoá sai hoặc đã hết hạn.', 403: 'Khoá chưa có quyền ghi. Tạo lại khoá với quyền Contents: Read and write.', 404: 'Khoá không mở được kho của shop. Khi tạo khoá, chọn đúng kho ' + REPO.split('/')[1] + '.' }[r.status] || `GitHub báo lỗi ${r.status}. Thử lại sau ít phút.`); loi.ma = r.status; throw loi;
   }
   async function taiVe() {
     sha = (await gh('/git/ref/heads/main')).object.sha;
@@ -45,7 +45,9 @@
     }
     tinh = { chu: 'Đã lưu. Chưa biết web cập nhật xong chưa, hãy mở web kiểm tra.' }; veTinh();
   }
-  const hienLoi = (x, o = $('#loi')) => { if (!o) return bao(x.message); o.innerHTML = `<div class="loi-ds" role="alert"><b>${e(x.message)}</b>${x.ds ? `<ul>${x.ds.slice(0, 12).map(l => `<li>${e(l)}</li>`).join('')}</ul>${x.ds.length > 12 ? `<p>và ${x.ds.length - 12} lỗi nữa</p>` : ''}` : ''}</div>`; o.scrollIntoView({ block: 'center' }); };
+  const hienLoi = (x, o = $('#loi')) => { if (!o) return bao(x.message); o.innerHTML = `<div class="loi-ds" role="alert"><b>${e(x.message)}</b>${x.ds ? `<ul>${x.ds.slice(0, 12).map(l => `<li>${e(l)}</li>`).join('')}</ul>${x.ds.length > 12 ? `<p>và ${x.ds.length - 12} lỗi nữa</p>` : ''}` : ''}</div>`; o.scrollIntoView({ block: 'center' });
+    if (x.ma === 401 && $('#f')) { // khoá hết hạn giữa chừng: dán khoá mới tại chỗ, không mất dữ liệu đang nhập
+      o.firstChild.insertAdjacentHTML('beforeend', '<label>Dán khoá mới rồi bấm Lưu lại<input type="password" id="khoa-moi" autocomplete="off"></label>'); $('#khoa-moi').onchange = ev => khoa.ghi(ev.target.value.trim()); } };
   const anhUrl = a => `https://raw.githubusercontent.com/${REPO}/${sha}/nguon/anh/${a}`;
 
   // ---- Đăng nhập ----
@@ -75,7 +77,7 @@
   }
 
   // ---- Ảnh ----
-  const taiAnh = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(Error('Không đọc được ảnh này. Dùng ảnh JPG hoặc PNG.')); i.src = src; });
+  const taiAnh = (src, xa) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(Error('Không đọc được ảnh này. Dùng ảnh JPG hoặc PNG.')); if (xa) i.crossOrigin = 'anonymous'; i.src = src; });
   const ve = (i, max) => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; };
   // Tách nền trơn: loang từ bốn mép vào, gặp màu khác nền thì dừng, rồi cắt sát mép.
   function tachNen(goc_, nguong) {
@@ -94,13 +96,14 @@
   const blob = (c, t, q) => new Promise(ok => c.toBlob(ok, t, q));
   const b64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ko; r.readAsDataURL(b); });
   async function xuat(c, trong) { let b = await blob(c, 'image/webp', .86); if (b.type !== 'image/webp') b = trong ? await blob(c, 'image/png') : await blob(c, 'image/jpeg', .86); return { b64: await b64(b), duoi: { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }[b.type] }; }
-  async function anhChiaSe(c, nen) { const o = document.createElement('canvas'); o.width = 1200; o.height = 630; const g = o.getContext('2d'); g.fillStyle = { bo: '#ffe38a', bacha: '#cdefe0', hong: '#ffdbe2', troi: '#cfe8fa', tim: '#e6dcf8' }[nen]; g.fillRect(0, 0, 1200, 630); const k = Math.min(1000 / c.width, 560 / c.height); g.drawImage(c, 600 - c.width * k / 2, 315 - c.height * k / 2, c.width * k, c.height * k); return b64(await blob(o, 'image/jpeg', .84)); }
+  async function anhChiaSe(c, nen) { const o = document.createElement('canvas'); o.width = 1200; o.height = 630; const g = o.getContext('2d'); g.fillStyle = { bo: '#ffe38a', bacha: '#cdefe0', hong: '#ffdbe2', troi: '#cfe8fa', tim: '#e6dcf8' }[nen]; g.fillRect(0, 0, 1200, 630); const w = c.naturalWidth || c.width, h = c.naturalHeight || c.height, k = Math.min(1000 / w, 560 / h); g.drawImage(c, 600 - w * k / 2, 315 - h * k / 2, w * k, h * k); return b64(await blob(o, 'image/jpeg', .84)); }
 
   // ---- Thêm / sửa hàng ----
-  const dongCo = c => `<div class="co-dong"><label>Cỡ (cm)<input name="cm" inputmode="numeric" value="${c?.cm || ''}"></label><label>Giá bán<input name="gia" inputmode="numeric" value="${c ? tien(c.gia).slice(0, -1) : ''}" placeholder="149.000"></label><label>Giá cũ<input name="giaCu" inputmode="numeric" value="${c?.giaCu ? tien(c.giaCu).slice(0, -1) : ''}" placeholder="để trống"></label><button type="button" data-bo-co>Bỏ cỡ này</button></div>`;
+  const dongCo = c => `<div class="co-dong"><label>Cỡ (cm)<input name="cm" inputmode="decimal" value="${c?.cm || ''}"></label><label>Giá bán<input name="gia" inputmode="numeric" value="${c ? tien(c.gia).slice(0, -1) : ''}" placeholder="149.000"></label><label>Giá cũ<input name="giaCu" inputmode="numeric" value="${c?.giaCu ? tien(c.giaCu).slice(0, -1) : ''}" placeholder="để trống"></label><button type="button" data-bo-co>Bỏ cỡ này</button></div>`;
   function nhap(cu) {
     const p = cu || { ten: '', nhom: 'thu-bong', nen: NEN[sp.length % NEN.length], ngan: '', chuyen: '', co: [], do: 'cao', tuoiTu: 3, chatLieu: '', dip: [], nhan: '', theuTen: false, goiY: false, hopQuy: '', xuatXu: '', conHang: true, an: false };
     anh = cu ? [p.anh, ...(p.anhPhu || [])].map((a, i) => ({ cu: a, url: anhUrl(a), tach: !i && p.tachNen })) : []; coSua = false;
+    const ma = p.ma || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const tich = (n, t, v) => `<label class="dv"><input type="checkbox" name="${n}"${v ? ' checked' : ''}><span>${t}</span></label>`;
     goc.innerHTML = `<form id="f" novalidate><h1>${cu ? 'Sửa ' + e(p.ten) : 'Thêm hàng mới'}</h1>
 <h2>Ảnh</h2><label class="chon-anh"><input type="file" id="tep" accept="image/jpeg,image/png,image/webp" multiple><b>Chụp hoặc chọn ảnh</b><small>Tối đa 5 ảnh. Ảnh đầu là ảnh chính, nên chụp trên nền trơn, thấy trọn món hàng.</small></label><div class="anh-ds"></div>
@@ -116,7 +119,7 @@
 ${tich('goiY', 'Đưa lên mục Shop gợi ý', p.goiY)}${tich('theuTen', 'Nhận thêu tên', p.theuTen)}</details>
 ${tich('conHang', 'Còn hàng', p.conHang)}${tich('hien', 'Hiện trên web', !p.an)}
 <div id="loi"></div><div class="luu"><button type="button" class="nut vien" id="huy">Quay lại</button><button class="nut">Lưu</button></div></form>`;
-    const f = $('#f'); scrollTo(0, 0); f.oninput = () => coSua = true;
+    const f = $('#f'); f.onchange = ev => { if (['gia', 'giaCu'].includes(ev.target.name)) { const n = +ev.target.value.replace(/\D/g, ''); ev.target.value = n ? tien(n).slice(0, -1) : ''; } }; scrollTo(0, 0); f.oninput = () => coSua = true;
     const veAnh = () => { $('.anh-ds').innerHTML = anh.map((a, i) => `<div class="anh-o"><div class="nen-${f.elements.nen.value}"><img src="${e(a.url)}" alt="Ảnh ${i + 1}"></div><div><b>${i ? 'Ảnh ' + (i + 1) : 'Ảnh chính'}</b>${!i && a.goc ? `<label class="dv"><input type="checkbox" data-tach${a.tach ? ' checked' : ''}><span>Xoá nền ảnh</span></label>${a.tach ? `<label>Mức xoá nền<input type="range" data-muc min="10" max="130" value="${a.muc}"></label><small>Kéo tới khi hết nền mà chưa lẹm vào hàng.</small>` : `<small>${a.kho ? 'Nền ảnh này không trơn nên không xoá được. ' : ''}Ảnh còn nền vẫn dùng được, nhưng không có thước đo cỡ.</small>`}` : ''}<div class="nut-hang">${i ? `<button type="button" data-chinh="${i}">Làm ảnh chính</button>` : ''}<button type="button" data-bo-anh="${i}">Bỏ ảnh</button></div></div></div>`).join(''); };
     const xuLy = a => { const c = a.tach && tachNen(a.goc, a.muc); if (a.tach && !c) { a.tach = false; a.kho = true; } a.ra = c || a.goc; a.url = a.ra.toDataURL(); };
     $('#tep').onchange = async ev => { const o = ev.target, ds = [...o.files]; o.value = ''; coSua = true; for (const t of ds) { if (anh.length >= 5) { bao('Tối đa 5 ảnh'); break; } const u = URL.createObjectURL(t); try { const a = { goc: ve(await taiAnh(u), 1000), muc: 45, tach: !anh.length }; xuLy(a); anh.push(a); veAnh(); } catch (x) { bao(x.message); } finally { URL.revokeObjectURL(u); } } };
@@ -127,23 +130,23 @@ ${tich('conHang', 'Còn hàng', p.conHang)}${tich('hien', 'Hiện trên web', !p
     $$('[name=nen]').forEach(r => r.onchange = veAnh); $('#huy').onclick = () => roi(danhSach); veAnh();
     f.onsubmit = async ev => {
       ev.preventDefault(); const x = f.elements, so = v => { const s = v.replace(/\D/g, ''); return s ? +s : 0; }, chu = n => x[n].value.trim();
-      const co = $$('.co-dong').map(d => { const v = n => so($(`[name=${n}]`, d).value), k = p.co.find(c => c.cm === v('cm'))?.ten || (p.co.length === 1 && p.co[0].ten); return { cm: v('cm'), gia: v('gia'), ...(v('giaCu') ? { giaCu: v('giaCu') } : {}), ...(k && $$('.co-dong').length === 1 ? { ten: k } : {}) }; }).filter(c => c.cm || c.gia).sort((a, b) => a.cm - b.cm);
+      const co = $$('.co-dong').map(d => { const cm = Math.round(parseFloat($('[name=cm]', d).value.replace(',', '.')) * 10) / 10 || 0; const v = n => so($(`[name=${n}]`, d).value), k = p.co.find(c => c.cm === cm)?.ten || (p.co.length === 1 && p.co[0].ten); return { cm, gia: v('gia'), ...(v('giaCu') ? { giaCu: v('giaCu') } : {}), ...(k && $$('.co-dong').length === 1 ? { ten: k } : {}) }; }).filter(c => c.cm || c.gia).sort((a, b) => a.cm - b.cm);
       const b = $('.luu .nut:last-child'); b.disabled = true; b.textContent = 'Đang lưu';
       try {
         const tep = [], ten = []; let slug = cu?.slug; if (!slug) { const g = boDau(chu('ten')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'hang'; slug = g; for (let i = 2; sp.some(s => s.slug === slug); i++) slug = g + '-' + i; }
-        const moi = { ...p, slug, ten: chu('ten'), nhom: x.nhom.value, nen: x.nen.value, ngan: chu('ngan'), chuyen: chu('chuyen'), co, do: x.do.value, tuoiTu: Math.min(18, so(x.tuoiTu.value)), chatLieu: chu('chatLieu'), dip: $$('[name=dip]:checked').map(i => i.value), nhan: chu('nhan'), theuTen: x.theuTen.checked, goiY: x.goiY.checked, hopQuy: chu('hopQuy'), xuatXu: chu('xuatXu'), conHang: x.conHang.checked, an: !x.hien.checked, mau: false, tachNen: !!anh[0]?.tach, anh: 'tam.webp', anhPhu: [] };
+        const moi = { ...p, ma, slug, ten: chu('ten'), nhom: x.nhom.value, nen: x.nen.value, ngan: chu('ngan'), chuyen: chu('chuyen'), co, do: x.do.value, tuoiTu: Math.min(18, so(x.tuoiTu.value)), chatLieu: chu('chatLieu'), dip: $$('[name=dip]:checked').map(i => i.value), nhan: chu('nhan'), theuTen: x.theuTen.checked, goiY: x.goiY.checked, hopQuy: chu('hopQuy'), xuatXu: chu('xuatXu'), conHang: x.conHang.checked, an: !x.hien.checked, mau: !!p.mau && anh[0]?.cu === p.anh, tachNen: !!anh[0]?.tach, anh: 'tam.webp', anhPhu: [] };
         const loi = kiemTra([moi], { ...shop, cheDoThu: true }); if (!anh.length) loi.unshift('Chưa có ảnh'); if (loi.length) throw Object.assign(Error('Còn thiếu thông tin'), { ds: loi });
         const dau = Date.now().toString(36); for (const [i, a] of anh.entries()) { if (a.cu) { ten.push(a.cu); continue; } const r = await xuat(a.ra, a.tach), n = `${slug}-${dau}${i}.${r.duoi}`; tep.push({ path: 'nguon/anh/' + n, b64: r.b64 }); ten.push(n); }
-        if (anh[0].ra) tep.push({ path: `nguon/og/${slug}.jpg`, b64: await anhChiaSe(anh[0].ra, moi.nen) });
+        const chinh = anh[0].ra || ((anh[0].cu !== p.anh || moi.nen !== p.nen) && await taiAnh(anh[0].url, true).catch(() => null)); if (chinh) tep.push({ path: `nguon/og/${slug}.jpg`, b64: await anhChiaSe(chinh, moi.nen) });
         moi.anh = ten[0]; moi.anhPhu = ten.slice(1);
-        await luu((s, c) => { const i = s.findIndex(y => y.slug === slug); if (cu && i >= 0) s[i] = moi; else s.unshift(moi); return { sp: s, shop: c }; }, `${cu ? 'Sửa' : 'Thêm'} ${moi.ten}`, tep);
+        await luu((s, c) => { const i = s.findIndex(y => y.ma === ma || (cu && y.slug === slug)); if (i >= 0) s[i] = { ...moi, slug: s[i].slug }; else { const g = moi.slug; for (let n = 2; s.some(y => y.slug === moi.slug); n++) moi.slug = g + '-' + n; s.unshift(moi); } return { sp: s, shop: c }; }, `${cu ? 'Sửa' : 'Thêm'} ${moi.ten}`, tep);
         coSua = false; bao('Đã lưu ' + moi.ten); danhSach(); scrollTo(0, 0);
       } catch (l) { b.disabled = false; b.textContent = 'Lưu'; hienLoi(l); }
     };
   }
 
   // ---- Cài đặt shop ----
-  const O = [['Shop', [['ten', 'Tên shop'], ['moTa', 'Giới thiệu một câu']]], ['Nhận đơn', [['lienHe.zalo', 'Số Zalo'], ['lienHe.messenger', 'Tên Fanpage trên Messenger', 'Phần sau m.me/, ví dụ thunhoibong'], ['lienHe.dienThoai', 'Số điện thoại'], ['lienHe.email', 'Email']]], ['Phí', [['vanChuyen.phi', 'Phí giao hàng mỗi đơn', 0, 1], ['vanChuyen.mienPhiTu', 'Miễn phí giao từ', 0, 1], ['vanChuyen.congKenhTuCm', 'Tính cồng kềnh từ (cm)', 0, 1], ['vanChuyen.phiCongKenh', 'Phụ phí cồng kềnh mỗi bé', 0, 1], ['dichVu.theuTen', 'Phí thêu tên', 0, 1], ['dichVu.goiQua', 'Phí gói quà', 0, 1], ['doiTraNgay', 'Số ngày được đổi trả', 0, 1]]], ['Chuyển khoản', [['nganHang.ma', 'Mã ngân hàng', 'MB là MB Bank'], ['nganHang.soTaiKhoan', 'Số tài khoản'], ['nganHang.tenTaiKhoan', 'Tên tài khoản']]], ['Chủ website, bắt buộc khi bán thật', [['phapLy.tenChuQuan', 'Tên hộ kinh doanh hoặc chủ website'], ['phapLy.diaChi', 'Địa chỉ'], ['phapLy.maSoThue', 'Mã số thuế'], ['phapLy.soDangKyHKD', 'Số đăng ký hộ kinh doanh'], ['phapLy.ngayCap', 'Ngày cấp'], ['phapLy.giaDaGomThue', 'Giá đã gồm thuế chưa', 'Ví dụ: Giá đã gồm thuế']]]];
+  const O = [['Shop', [['ten', 'Tên shop'], ['moTa', 'Giới thiệu một câu']]], ['Nhận đơn', [['lienHe.zalo', 'Số Zalo'], ['lienHe.messenger', 'Tên Fanpage trên Messenger', 'Phần sau m.me/, ví dụ thunhoibong'], ['lienHe.dienThoai', 'Số điện thoại'], ['lienHe.email', 'Email']]], ['Phí', [['vanChuyen.phi', 'Phí giao hàng mỗi đơn', 0, 1], ['vanChuyen.mienPhiTu', 'Miễn phí giao từ', 'Ghi 0 nếu không miễn phí', 1], ['vanChuyen.congKenhTuCm', 'Tính cồng kềnh từ (cm)', 'Ghi 0 nếu không tính', 1], ['vanChuyen.phiCongKenh', 'Phụ phí cồng kềnh mỗi bé', 0, 1], ['dichVu.theuTen', 'Phí thêu tên', 0, 1], ['dichVu.goiQua', 'Phí gói quà', 0, 1], ['doiTraNgay', 'Số ngày được đổi trả', 0, 1]]], ['Chuyển khoản', [['nganHang.ma', 'Mã ngân hàng', 'MB là MB Bank'], ['nganHang.soTaiKhoan', 'Số tài khoản'], ['nganHang.tenTaiKhoan', 'Tên tài khoản']]], ['Chủ website, bắt buộc khi bán thật', [['phapLy.tenChuQuan', 'Tên hộ kinh doanh hoặc chủ website'], ['phapLy.diaChi', 'Địa chỉ'], ['phapLy.maSoThue', 'Mã số thuế'], ['phapLy.soDangKyHKD', 'Số đăng ký hộ kinh doanh'], ['phapLy.ngayCap', 'Ngày cấp'], ['phapLy.giaDaGomThue', 'Giá đã gồm thuế chưa', 'Ví dụ: Giá đã gồm thuế']]]];
   const lay = (o, k) => k.split('.').reduce((a, b) => a?.[b], o), dat = (o, k, v) => { const m = k.split('.'), c = m.pop(); m.reduce((a, b) => a[b] ??= {}, o)[c] = v; };
   function caiDat() {
     coSua = false; goc.innerHTML = khung('cd') + `<form id="f"><p>Mọi thông tin ở đây sẽ hiện công khai trên web.</p>${O.map(([t, ds]) => `<h2>${t}</h2>${ds.map(([k, n, g, s]) => `<label>${n}<input name="${k}"${s ? ' inputmode="numeric"' : ''} value="${e(s ? (lay(shop, k) || 0).toLocaleString('vi-VN') : lay(shop, k) ?? '')}">${g ? `<small>${g}</small>` : ''}</label>`).join('')}`).join('')}
