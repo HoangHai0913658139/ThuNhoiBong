@@ -10,10 +10,35 @@
   const khoangCo = p => p.co.length > 1 ? `${p.co[0].cm} đến ${p.co[p.co.length - 1].cm} cm` : tenCo(p.co[0]);
   const giaThap = p => Math.min(...p.co.map(c => c.gia));
 
+  const NEN = ['bo', 'bacha', 'hong', 'troi', 'tim'];
+  // Kiểm tra dữ liệu, dùng cho cả trang quản lý và lúc dựng web.
+  function kiemTra(ds, shop) {
+    const loi = [], da = new Set();
+    for (const p of ds) {
+      const L = m => loi.push(`${p.ten || 'Món này'}: ${m}`);
+      if (!p.ten || !p.ten.trim()) L('chưa có tên');
+      if (!/^[a-z0-9-]+$/.test(p.slug || '')) L('mã đường dẫn không hợp lệ'); if (da.has(p.slug)) L('mã đường dẫn bị trùng'); da.add(p.slug);
+      if (!NHOM[p.nhom]) L('chưa chọn loại hàng'); if (!NEN.includes(p.nen)) L('chưa chọn màu nền');
+      for (const a of [p.anh, ...(p.anhPhu || [])]) if (!/^[a-z0-9-]+\.(webp|png|jpg)$/.test(a || '')) L('chưa có ảnh hoặc tên ảnh sai');
+      if (!Array.isArray(p.co) || !p.co.length) L('chưa có cỡ và giá');
+      else { for (const c of p.co) { if (!(c.cm > 0 && c.cm <= 300)) L('cỡ phải từ 1 đến 300 cm'); if (!Number.isInteger(c.gia) || c.gia < 1000) L('giá phải từ 1.000đ, ví dụ 149000'); if (c.giaCu && !(c.giaCu > c.gia)) L('giá cũ phải cao hơn giá bán'); }
+        if (new Set(p.co.map(c => c.cm)).size !== p.co.length) L('có hai cỡ trùng nhau'); }
+      if ((p.dip || []).some(d => !DIP[d])) L('dịp tặng không hợp lệ');
+      if (!shop.cheDoThu && !p.an) { if (p.mau) L('là hàng mẫu, hãy xoá hoặc ẩn'); if (!p.xuatXu) L('thiếu xuất xứ'); if (!p.hopQuy) L('thiếu số hợp quy CR'); }
+    }
+    if (!shop.ten) loi.push('Shop chưa có tên');
+    if (!shop.cheDoThu) {
+      if (!shop.lienHe.zalo && !shop.lienHe.messenger && !shop.nhanDonTuDong) loi.push('Cần điền Zalo hoặc Messenger để nhận đơn');
+      for (const [k, t] of [['tenChuQuan', 'tên chủ website'], ['diaChi', 'địa chỉ'], ['maSoThue', 'mã số thuế'], ['giaDaGomThue', 'giá đã gồm thuế chưa']]) if (!shop.phapLy[k]) loi.push(`Cần điền ${t}`);
+      if (!ds.some(p => !p.an)) loi.push('Chưa có món nào đang bán');
+    }
+    return loi;
+  }
+
   function the(p) {
     const c = p.co.find(x => x.gia === giaThap(p));
     return `<article class="the" data-slug="${e(p.slug)}">
-  <a href="sp-${e(p.slug)}.html"><span class="khung nen-${e(p.nen)}"><img src="anh/${e(p.anh)}" alt="${e(p.ten)}" loading="lazy" decoding="async" width="300" height="330"><span class="mac">${e(khoangCo(p))}</span>${p.nhan ? `<span class="nhan">${e(p.nhan)}</span>` : ''}</span>
+  <a href="sp-${e(p.slug)}.html"><span class="khung nen-${e(p.nen)}${p.tachNen ? '' : ' day'}"><img src="anh/${e(p.anh)}" alt="${e(p.ten)}" loading="lazy" decoding="async" width="300" height="330"><span class="mac">${e(khoangCo(p))}</span>${p.nhan ? `<span class="nhan">${e(p.nhan)}</span>` : ''}</span>
   <h3>${e(p.ten)}</h3></a>
   <p class="ngan">${e(p.ngan)}</p>
   <p class="gia">${p.co.length > 1 ? '<small>từ</small> ' : ''}${tien(c.gia)}${c.giaCu ? ` <s>${tien(c.giaCu)}</s>` : ''}${p.conHang ? '' : ' <small>tạm hết</small>'}</p>
@@ -34,5 +59,5 @@
     const v = shop.vanChuyen, coHang = dong.length > 0, ship = !coHang ? 0 : hang >= v.mienPhiTu ? 0 : v.phi;
     return { dong, hang, dichVu, ship, congKenh, tong: hang + dichVu + ship + congKenh, conThieu: Math.max(0, v.mienPhiTu - hang), soMon: dong.reduce((s, d) => s + d.sl, 0) };
   }
-  return { NHOM, DIP, e, tien, boDau, doDai, tenCo, khoangCo, giaThap, the, tinhTien };
+  return { NHOM, DIP, NEN, kiemTra, e, tien, boDau, doDai, tenCo, khoangCo, giaThap, the, tinhTien };
 });

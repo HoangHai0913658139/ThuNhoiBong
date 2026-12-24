@@ -4,30 +4,26 @@ Website bán thú nhồi bông và đồ chơi thiếu nhi. Web tĩnh, không c�
 
 **Đang ở chế độ chạy thử:** sản phẩm, giá, phí giao, chính sách và hình đều là mẫu. Web chưa gửi đơn đi đâu và chặn Google lập chỉ mục.
 
-## Bật web lên mạng (GitHub Pages, miễn phí)
+## Bật web lần đầu (làm một lần)
 
-Vào repo trên GitHub: **Settings > Pages > Branch: `main`, thư mục `/docs` > Save**. Vài phút sau web chạy tại `https://hoanghai0913658139.github.io/ThuNhoiBong/`.
+1. Vào **Settings > Pages**, mục **Source** chọn **GitHub Actions**.
+2. Vào **Actions > Đưa web lên mạng > Run workflow**. Sau 1 đến 2 phút web chạy tại `https://hoanghai0913658139.github.io/ThuNhoiBong/`.
 
-## Sửa ở đâu
+## Nhập hàng, sửa giá
 
-| Muốn đổi | Sửa file |
-|---|---|
-| Tên shop, Zalo, Messenger, ngân hàng, phí giao, phí thêu | `du-lieu/cua-hang.json` |
-| Sản phẩm, giá, cỡ, hết hàng (`conHang: false`) | `du-lieu/san-pham.json` |
-| Ảnh sản phẩm | bỏ ảnh vào `nguon/anh/`, ghi tên file vào trường `anh` |
-| Màu sắc, bố cục | `nguon/kieu.css` |
+Mở `https://hoanghai0913658139.github.io/ThuNhoiBong/quan-ly.html` trên điện thoại hoặc máy tính. Lần đầu trang sẽ hướng dẫn tạo khoá GitHub, mỗi máy dán một lần. Ở đó thêm, sửa, ẩn, xoá hàng, tải ảnh, báo hết hàng, đổi thông tin shop. Bấm Lưu, 1 đến 2 phút sau web tự cập nhật.
 
-Sửa xong chạy `node dung-trang.js` để dựng lại thư mục `docs/`. Không sửa tay trong `docs/`, lần dựng sau sẽ ghi đè. Kiểm tra cách tính tiền: `node --test`.
+Khoá nằm trong trình duyệt của máy đã dán, không nằm trong repo. Mất máy thì xoá khoá tại GitHub > Settings > Developer settings > Fine-grained tokens.
 
-Ảnh thật nên tách nền và cắt sát mép (WebP hoặc PNG), vì thước đo tính cỡ theo mép ảnh. Thay ảnh xong chạy `python3 cong-cu/tao-anh.py khoa-de` để làm lại ảnh xem trước cho Facebook/Zalo.
+## Bán thật
 
-## Chuyển sang bán thật
-
-1. Điền `lienHe`, `phapLy`, `nganHang` trong `cua-hang.json`; duyệt lại phí giao và trang chính sách.
-2. Thay toàn bộ sản phẩm mẫu bằng hàng thật; điền `xuatXu` và `hopQuy` (số công bố hợp quy CR) cho từng món.
-3. Đổi `cheDoThu` thành `false`, chạy `node dung-trang.js`. Thiếu mục nào, lệnh sẽ báo và không dựng.
+Xoá hàng mẫu, nhập hàng thật có đủ xuất xứ và số hợp quy CR, điền Cài đặt shop, duyệt lại trang chính sách, rồi tick **Bán thật**. Thiếu mục nào trang sẽ báo và không cho lưu.
 
 **Repo này công khai.** Không ghi mật khẩu, khoá API vào đây. Số tài khoản và số điện thoại điền vào sẽ hiện công khai trên web.
+
+## Cho người sửa code
+
+Dữ liệu ở `du-lieu/`, giao diện ở `nguon/`. `node dung-trang.js` dựng web ra `web/` (không lưu vào repo), `node --test` kiểm tra cách tính tiền. Mỗi lần có thay đổi trên `main`, `.github/workflows/dang-web.yml` tự kiểm tra, dựng và đăng web.
 
 ## Đơn hàng đi đâu
 

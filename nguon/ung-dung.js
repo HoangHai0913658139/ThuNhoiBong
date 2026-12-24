@@ -59,7 +59,7 @@
     const luoi = $('#luoi'), the_ = Object.fromEntries($$('.the', luoi).map(t => [t.dataset.slug, t]));
     window.locLai = () => {
       const f = { ...Object.fromEntries(new FormData(form)), q, luu: chiLuu ? '1' : '' }, ds = loc(f), to = p => Math.max(...p.co.map(c => c.cm));
-      ds.sort({ tang: (a, b) => giaThap(a) - giaThap(b), giam: (a, b) => giaThap(b) - giaThap(a), to: (a, b) => to(b) - to(a) }[f.xep] || ((a, b) => b.goiY - a.goiY));
+      ds.sort({ tang: (a, b) => giaThap(a) - giaThap(b), giam: (a, b) => giaThap(b) - giaThap(a), to: (a, b) => to(b) - to(a) }[f.xep] || ((a, b) => !!b.goiY - !!a.goiY));
       Object.values(the_).forEach(t => t.hidden = true); ds.forEach(p => { the_[p.slug].hidden = false; luoi.append(the_[p.slug]); });
       $('#tieu-de-loc').textContent = chiLuu ? 'Các bé đã lưu' : q ? `Kết quả cho “${q}”` : f.nhom ? NHOM[f.nhom] : f.dip ? `Quà ${DIP[f.dip]}` : 'Tất cả sản phẩm';
       $('#so-mon').textContent = ds.length + ' món'; $('#rong').hidden = !!ds.length; $('#rong p').textContent = chiLuu && !luu.length ? 'Chưa lưu bé nào. Bấm hình trái tim trên sản phẩm để lưu.' : 'Không có món nào khớp. Thử bỏ bớt điều kiện lọc.';
@@ -68,8 +68,10 @@
     form.onchange = locLai; $('#rong button').onclick = () => { form.reset(); for (const s of form.elements) s.value = ''; q = ''; o.value = ''; chiLuu = false; locLai(); }; locLai();
   }
   const fq = $('#form-qua');
-  if (fq) { const ve = () => { const f = Object.fromEntries(new FormData(fq)), ds = loc(f).sort((a, b) => b.goiY - a.goiY).slice(0, 4); $('#ket-qua-qua').innerHTML = ds.length ? `<div class="luoi">${ds.map(the).join('')}</div>` : '<p>Chưa có món nào khớp cả ba câu. Thử nới khoảng tiền.</p>'; veGio(); }; fq.onchange = ve; fq.onsubmit = ev => ev.preventDefault(); ve(); }
+  if (fq) { const ve = () => { const f = Object.fromEntries(new FormData(fq)), ds = loc(f).sort((a, b) => !!b.goiY - !!a.goiY).slice(0, 4); $('#ket-qua-qua').innerHTML = ds.length ? `<div class="luoi">${ds.map(the).join('')}</div>` : '<p>Chưa có món nào khớp cả ba câu. Thử nới khoảng tiền.</p>'; veGio(); }; fq.onchange = ve; fq.onsubmit = ev => ev.preventDefault(); ve(); }
   const tt = $('#thu-ten'); if (tt) { const ve = () => $('#ten-theu').textContent = tt.value.trim() || 'Tên bé'; tt.oninput = ve; ve(); }
+
+  $$('[data-anh]').forEach(b => b.onclick = () => { $('#anh-lon').src = 'anh/' + b.dataset.anh; $$('[data-anh]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 
   // ---- Trang sản phẩm ----
   const mua = $('#mua');

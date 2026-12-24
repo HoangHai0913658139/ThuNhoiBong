@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://hoanghai0913658139.github.io/ThuNhoiBong/sitemap.xml
