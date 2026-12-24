@@ -36,4 +36,4 @@ Dữ liệu ở `du-lieu/`, giao diện ở `nguon/`. `node dung-trang.js` dựn
 
 Khách bấm Đặt hàng, web soạn sẵn nội dung đơn, khách gửi qua Zalo hoặc Messenger của shop. Khi nhiều đơn, điền địa chỉ API vào `nhanDonTuDong` để web gửi thẳng (JSON: `ma`, `nguoiNhan`, `dong`, `tong`, `chu`). Phía nhận phải tự tính lại tiền, không dùng `tong` do trình duyệt gửi.
 
-Phân tích thị trường: [tai-lieu/phan-tich.md](tai-lieu/phan-tich.md). Phông chữ: Grandstander, Be Vietnam Pro (giấy phép OFL).
+Báo cáo đầy đủ: [tai-lieu/bao-cao-du-an.md](tai-lieu/bao-cao-du-an.md). Phân tích thị trường: [tai-lieu/phan-tich.md](tai-lieu/phan-tich.md). Phông chữ: Grandstander, Be Vietnam Pro (giấy phép OFL).
