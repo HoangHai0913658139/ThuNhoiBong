@@ -1,0 +1,13 @@
+{
+  "ten": "Thú Nhồi Bông",
+  "moTa": "Thú nhồi bông, móc khoá bông và đồ chơi cho bé, chọn cỡ bằng thước đo đặt cạnh người.",
+  "diaChiWeb": "https://hoanghai0913658139.github.io/ThuNhoiBong",
+  "cheDoThu": true,
+  "lienHe": { "zalo": "", "messenger": "", "dienThoai": "", "email": "" },
+  "phapLy": { "tenChuQuan": "", "diaChi": "", "maSoThue": "", "soDangKyHKD": "", "ngayCap": "", "giaDaGomThue": "" },
+  "nganHang": { "ma": "MB", "soTaiKhoan": "", "tenTaiKhoan": "" },
+  "nhanDonTuDong": "",
+  "vanChuyen": { "phi": 30000, "mienPhiTu": 399000, "congKenhTuCm": 80, "phiCongKenh": 40000 },
+  "dichVu": { "theuTen": 40000, "goiQua": 25000 },
+  "doiTraNgay": 7
+}
