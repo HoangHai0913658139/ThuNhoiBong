@@ -5,7 +5,7 @@ Cập nhật: 25/12/2026. Repo: https://github.com/HoangHai0913658139/ThuNhoiBon
 ## 1. Kết luận
 
 - Phần code đã xong: web bán hàng, trang quản lý để tự nhập hàng, và quy trình tự đăng web mỗi lần lưu.
-- **Web chưa lên mạng** vì mục Pages trong repo chưa bật (việc 1, mục 8).
+- **Web đã chạy từ 14:05 ngày 25/12/2026** tại https://hoanghai0913658139.github.io/ThuNhoiBong/, đang ở chế độ chạy thử.
 - **Chưa bán được** vì 24 món hiện có đều là hàng mẫu, chưa có hàng thật, thông tin liên hệ và thông tin chủ shop.
 - Rủi ro lớn nhất không nằm ở code mà ở hai chỗ: **kéo khách về web** và **đơn bị rơi khi khách quên bấm gửi**.
 
@@ -20,7 +20,7 @@ Cập nhật: 25/12/2026. Repo: https://github.com/HoangHai0913658139/ThuNhoiBon
 | Nhận đơn | Soạn sẵn nội dung đơn, khách gửi qua Zalo hoặc Messenger | Xong, chờ điền tài khoản |
 | Mã QR chuyển khoản | Có sẵn số tiền và mã đơn | Xong, chưa quét thử với tài khoản thật |
 | Trang quản lý | Thêm, sửa, ẩn, xoá hàng; tải ảnh, xoá nền; cài đặt shop | Xong, chưa thử với khoá GitHub thật |
-| Tự đăng web | Mỗi lần lưu, GitHub tự kiểm tra và đăng | Xong, chờ bật Pages |
+| Tự đăng web | Mỗi lần lưu, GitHub tự kiểm tra và đăng | Đang chạy, lần đăng đầu mất 22 giây |
 
 Các lần lưu code: `3417534` web bán hàng, `9e44c29` trang quản lý, `e9efa21` rà soát lỗi.
 
@@ -86,7 +86,7 @@ Lỗi đã tìm ra và sửa:
 
 ## 8. Việc cần làm, theo thứ tự
 
-- [ ] 1. Bật web: Settings > Pages > Source chọn GitHub Actions; rồi Actions > Đưa web lên mạng > Run workflow.
+- [x] 1. Bật web (đã làm 25/12/2026): Settings > Pages > Source chọn GitHub Actions; rồi Actions > Đưa web lên mạng > Run workflow.
 - [ ] 2. Mở trang quản lý (`/quan-ly.html`), tạo khoá, nhập thử một món.
 - [ ] 3. Lấy giấy tờ hợp quy CR từ nhà cung cấp.
 - [ ] 4. Nhập 20 đến 30 món dễ bán nhất, ưu tiên hàng Tết con Dê.
